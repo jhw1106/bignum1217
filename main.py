@@ -48,6 +48,7 @@ def is_prime(n):
 
 def pollard(n):
     """Brent's Pollard rho with batched gcd; returns a factor of n."""
+    gcd_ = gcd  # local binding: the inner loop is the hot path
     c = 1
     while True:
         y = c + 1
@@ -65,14 +66,14 @@ def pollard(n):
                 for _ in range(min(256, r - k)):
                     y = (y * y + c) % n
                     q = q * abs(x - y) % n
-                g = gcd(q, n)
+                g = gcd_(q, n)
                 k += 256
             r <<= 1
         if g == n:
             g = 1
             while g == 1:
                 ys = (ys * ys + c) % n
-                g = gcd(abs(x - ys), n)
+                g = gcd_(abs(x - ys), n)
         if g != n:
             return g
         c += 1  # unlucky polynomial; try the next one
